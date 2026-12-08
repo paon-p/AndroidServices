@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登录 · 局域网服务</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/login/app.js" defer></script>
+</head>
+<body>
+  <main class="sign-in">
+    <section class="account-panel">
+      <h1>登录局域网服务</h1>
+      <form id="sign-in" class="account-form" method="post" action="/api/login">
+        <label>用户名<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="128"></label>
+        <label>密码<input name="secret" type="password" autocomplete="current-password" required maxlength="256"></label>
+        <button type="submit" class="primary-button">登录</button>
+        <p id="sign-in-message" class="service-message error" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>截图翻译 · Android Services</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/translate/style.css">
+</head>
+<body>
+  <main class="translation-page">
+    <header><a class="service-link" href="/">返回首页</a><a class="service-link" href="/translate/">文字翻译</a></header>
+    <h1>截图翻译</h1>
+    <form id="translation-form" class="translation-workspace">
+      <label class="translation-language">
+        目标语言
+        <select id="translation-target" disabled></select>
+      </label>
+      <div class="translation-panel">
+        <label for="translation-image">截图</label>
+        <input id="translation-image" type="file" accept="image/png,image/jpeg" aria-describedby="translation-image-hint">
+        <span id="translation-image-hint" class="translation-hint">支持上传或粘贴 PNG、JPEG。大图会自动压缩，必要时裁边并分块识别。</span>
+        <img id="translation-preview" alt="待翻译的截图" hidden>
+        <div class="translation-heading">
+          <label for="translation-source">识别原文</label>
+        </div>
+        <textarea id="translation-source" rows="7" dir="auto"
+          aria-describedby="translation-count" placeholder="识别出的文字可在这里修改"></textarea>
+        <div class="translation-controls">
+          <button id="translation-submit" class="primary-button" type="submit" disabled>识别并翻译</button>
+          <button id="translation-cancel" type="button" hidden>取消</button>
+          <span id="translation-count" class="translation-hint">0 字符</span>
+        </div>
+        <p id="translation-status" class="service-message" role="status"></p>
+      </div>
+      <div class="translation-panel">
+        <div class="translation-heading">
+          <label for="translation-result">译文</label>
+        </div>
+        <textarea id="translation-result" rows="7" readonly dir="auto"></textarea>
+        <div class="translation-controls">
+          <button id="translation-copy" type="button" disabled>复制译文</button>
+        </div>
+      </div>
+    </form>
+  </main>
+  <script src="/translate/app.js?v=3" type="module"></script>
+</body>
+</html>

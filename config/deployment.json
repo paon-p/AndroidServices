@@ -1,0 +1,23 @@
+{
+  "adbSerial": null,
+  "deviceAddress": "192.0.2.10",
+  "publicIpv4": "198.51.100.10",
+  "lanCidr": "192.0.2.0/24",
+  "additionalClients": ["198.51.100.21/32"],
+  "httpPort": 8080,
+  "sshPort": 8022,
+  "sshUser": "termux-user",
+  "apiPort": 3000,
+  "filesPort": 5000,
+  "ariaPort": 6800,
+  "root": "/data/data/com.termux/files/home/android-services",
+  "easytier": {
+    "serverIpv4": "203.0.113.10/24",
+    "windowsIpv4": "203.0.113.11/24",
+    "clientIpv4": "203.0.113.12/24",
+    "windowsRemoteIpv4": "203.0.113.13/24",
+    "relay": "wss://relay.example.invalid/",
+    "windowsHttpPort": 18080,
+    "windowsSshPort": 18022
+  }
+}

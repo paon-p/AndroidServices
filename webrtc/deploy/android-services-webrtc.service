@@ -1,0 +1,18 @@
+[Unit]
+Description=AndroidServices WebRTC signaling
+After=network.target
+
+[Service]
+DynamicUser=yes
+LoadCredential=browser.token:/etc/android-services-webrtc/browser.token
+LoadCredential=receiver.token:/etc/android-services-webrtc/receiver.token
+ExecStart=/usr/bin/node /opt/android-services-webrtc/broker/server.mjs --host 127.0.0.1 --port 8787 --browser-token-file ${CREDENTIALS_DIRECTORY}/browser.token --agent-token-file ${CREDENTIALS_DIRECTORY}/receiver.token
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+{
+	default_sni __PUBLIC_IP__
+}
+
+https://__PUBLIC_IP__ {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+	redir /direct /direct/ 308
+	handle_path /direct/* {
+		reverse_proxy 127.0.0.1:8787 {
+			header_up -Cookie
+		}
+	}
+	handle {
+		# Android's HTTP app checks Origin against the upstream Host.
+		@public_origin header Origin https://__PUBLIC_IP__
+		request_header @public_origin Origin http://__PUBLIC_IP__
+		reverse_proxy 127.0.0.1:18080 {
+			header_down Set-Cookie "^(android_services_session=.*)$" "$1; Secure"
+		}
+	}
+}

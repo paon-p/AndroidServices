@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>服务管理 · Android Services</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/services/app.js" defer></script>
+</head>
+<body>
+  <main class="service-manager">
+    <header><a class="service-link" href="/">返回首页</a><span class="brand">ANDROID SERVICES</span></header>
+    <div class="manager-heading">
+      <h1>服务管理</h1>
+      <button id="refresh-services" type="button">刷新状态</button>
+    </div>
+    <p id="service-connection" class="service-message" role="status">正在读取服务状态…</p>
+    <p id="service-feedback" class="service-message" role="status" hidden></p>
+    <ul id="service-list" class="service-list" aria-label="服务与运行状态"></ul>
+  </main>
+  <template id="service-template">
+    <li class="service-row">
+      <div>
+        <h2 class="service-name"></h2>
+        <p class="service-note">通过终端维护</p>
+      </div>
+      <span class="service-state"></span>
+      <button class="service-action" type="button" disabled></button>
+    </li>
+  </template>
+</body>
+</html>

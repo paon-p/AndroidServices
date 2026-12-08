@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "AndroidServices 爬取",
+  "version": "1.0.7",
+  "description": "从爱丽丝书屋页面提交爬虫任务。",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "crawler@androidservices.local"
+    },
+    "gecko_android": {
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://198.51.100.10/*"
+  ],
+  "background": {
+    "scripts": [
+      "book-url.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://alicesw.com/*",
+        "*://www.alicesw.com/*"
+      ],
+      "js": [
+        "book-url.js",
+        "button.js"
+      ]
+    }
+  ]
+}

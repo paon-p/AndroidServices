@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>连接下载管理</title></head>
+<body><p>正在连接下载管理…</p><p><a href="/">返回首页</a></p><script>
+const p = new URLSearchParams({ protocol: location.protocol.slice(0, -1), host: location.hostname, port: location.port || (location.protocol === 'https:' ? '443' : '80'), interface: 'api/downloads/rpc' });
+location.replace('./#!/settings/rpc/set?' + p.toString());
+</script></body></html>

@@ -1,0 +1,63 @@
+.speech-heading { margin: 48px 0 24px; }
+
+.speech-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.speech-panel {
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.speech-panel h2 { margin: 0 0 20px; }
+.speech-panel label { display: block; margin-bottom: 8px; font-size: .9rem; }
+
+.speech-panel textarea,
+.speech-panel input[type="file"],
+.speech-panel select {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid #456070;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.speech-panel textarea { display: block; resize: vertical; }
+.speech-panel textarea:focus-visible,
+.speech-panel input:focus-visible,
+.speech-panel select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.speech-panel select { min-height: 44px; }
+.speech-panel button { min-height: 44px; color: var(--accent); border-color: #3b635e; }
+.speech-panel button:hover:not(:disabled) { background: #243442; }
+.speech-hint { margin: 8px 0 16px; font-size: .8rem; color: var(--muted); }
+.speech-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.speech-models { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+.speech-models:has(#speaker-field[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.speech-preview { grid-column: 1 / -1; }
+#speech-preview-status { color: var(--error-text); font-size: .85rem; }
+#speech-preview-status:not(:empty) { margin-left: 8px; }
+.speech-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.speech-elapsed { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.speech-message { margin: 16px 0 0; font-size: .9rem; color: var(--accent); }
+.speech-message:empty { display: none; }
+.speech-message.error, .speech-hint.error, #synthesize-stop { color: var(--error-text); }
+#synthesize-stop { border-color: #754b54; }
+#transcript, #recording { margin-top: 16px; }
+#player { display: block; width: 100%; margin-bottom: 12px; }
+
+@media (max-width: 720px) {
+  .speech-heading { margin-top: 36px; }
+  .speech-grid { grid-template-columns: 1fr; }
+  .speech-panel { padding: 20px; }
+}
+
+@media (max-width: 460px) {
+  .speech-models { grid-template-columns: minmax(0, 1fr); }
+}

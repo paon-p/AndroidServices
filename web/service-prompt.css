@@ -1,0 +1,28 @@
+.service-prompt {
+  width: min(calc(100% - 32px), 420px);
+  padding: 20px;
+  border: 1px solid #456070;
+  border-radius: 12px;
+  background: #17222e;
+  color: #f0f5fa;
+  font: 1rem/1.65 system-ui, sans-serif;
+  z-index: 1100;
+}
+
+.service-prompt::backdrop { background: #081016b8; }
+.service-prompt h2 { margin: 0; font-size: 1.15rem; }
+.service-prompt p { margin: 10px 0 18px; }
+.service-prompt-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.service-prompt button {
+  min-height: 44px;
+  border: 1px solid #57717e;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.service-prompt .service-prompt-start { background: #8ee8cc; color: #10251f; border-color: #8ee8cc; }
+.service-prompt button:disabled { opacity: .55; cursor: wait; }
+.service-prompt [hidden] { display: none !important; }

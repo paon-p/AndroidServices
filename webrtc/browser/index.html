@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>文件直传 · Android Services</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="service">Android Services</p>
+      <h1>文件直传</h1>
+      <p class="intro">选择一个文件，发送到 Android 的直传收件箱。</p>
+    </header>
+
+    <form id="transfer-form">
+      <div class="field">
+        <label for="access-token">访问令牌</label>
+        <input id="access-token" type="password" autocomplete="off" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="file">文件</label>
+        <input id="file" type="file" aria-describedby="file-limit" required>
+        <p id="file-limit" class="hint">每次发送一个文件，最大 512 MiB。</p>
+      </div>
+      <div class="actions">
+        <button id="send" type="submit">发送文件</button>
+        <button id="cancel" type="button" disabled>取消</button>
+      </div>
+    </form>
+
+    <section class="transfer" aria-label="传输状态">
+      <div class="status-row">
+        <p id="status" role="status" aria-live="polite">等待发送</p>
+        <p id="connection" class="connection" data-route="unknown">链路待确认</p>
+      </div>
+      <progress id="progress" max="100" value="0" aria-label="文件发送进度"></progress>
+      <p id="detail" class="hint">接收端确认保存后，页面会显示完成。</p>
+    </section>
+  </main>
+</body>
+</html>

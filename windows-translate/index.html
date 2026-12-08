@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="local-token" content="__LOCAL_TOKEN__">
+  <title>本地翻译</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>本地翻译</h1>
+      <div class="settings">
+        <label class="switch">
+          <input id="no-repack" type="checkbox" aria-describedby="no-repack-help" checked> 关闭权重重排
+        </label>
+        <span id="no-repack-help" class="switch-help" role="tooltip">勾选后降低翻译时的内存峰值，短句首次翻译可能稍慢。取消勾选后启用 CPU 权重重排。下次翻译时生效。</span>
+        <label class="switch">
+          <input id="low-memory" type="checkbox" aria-describedby="low-memory-help" __LOW_MEMORY__> 任务结束后卸载模型
+        </label>
+        <span id="low-memory-help" class="switch-help" role="tooltip">勾选后，模型按需加载，任务结束即释放内存。取消勾选后，已加载的模型留在内存中，便于连续翻译。</span>
+        <button id="shutdown" type="button" class="secondary" title="退出本地网页服务并停止正在运行的任务。">关闭服务</button>
+      </div>
+    </header>
+    <form>
+      <div class="workspace">
+        <section>
+          <label for="source">原文</label>
+          <textarea id="source" placeholder="输入或粘贴要翻译的文字" title="输入要翻译的文字，也可编辑截图识别的原文。"></textarea>
+          <div class="image-tools">
+            <label for="image" title="选择不超过 32 MiB 的 PNG 或 JPEG 截图。">上传截图</label>
+            <input id="image" type="file" accept="image/png,image/jpeg" title="选择 PNG 或 JPEG 截图。">
+            <span id="image-name">也可直接粘贴 PNG 或 JPEG</span>
+            <button id="clear-image" type="button" class="secondary" title="移除当前截图，保留原文栏中的文字。" hidden>移除图片</button>
+          </div>
+          <img id="preview" alt="待识别的截图" hidden>
+        </section>
+        <section>
+          <label for="result">译文</label>
+          <textarea id="result" readonly placeholder="译文会显示在这里" title="查看和选中翻译结果。"></textarea>
+          <button id="copy" type="button" class="secondary" title="把译文复制到剪贴板。" disabled>复制译文</button>
+        </section>
+      </div>
+      <div class="actions">
+        <label for="target">目标语言</label>
+        <select id="target" title="选择译文使用的语言。" disabled></select>
+        <button id="recognize" type="button" class="secondary" title="识别截图并把文字填入原文栏。" disabled>仅识别</button>
+        <button id="translate" type="submit" title="翻译原文。若只提供截图，会先识别截图文字。" disabled>翻译</button>
+        <button id="cancel" type="button" class="secondary" title="取消正在进行的识别或翻译。" hidden>取消</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+    <dialog id="memory-warning" aria-labelledby="memory-warning-title" aria-describedby="memory-details">
+      <h2 id="memory-warning-title">可用内存不足</h2>
+      <p id="memory-details"></p>
+      <div class="actions">
+        <button id="memory-cancel" type="button" class="secondary" title="取消本次任务。" autofocus>取消</button>
+        <button id="memory-continue" type="button" title="按当前设置继续本次任务。">继续翻译</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

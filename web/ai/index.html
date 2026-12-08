@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101720">
+  <title>本地问答</title>
+  <link rel="stylesheet" href="/ai/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <button id="show-history" class="mobile-only" type="button" aria-controls="history" aria-expanded="false">对话记录</button>
+      <div>
+        <h1>本地问答</h1>
+        <p class="model-name">Qwen3.5-2B</p>
+      </div>
+    </div>
+    <nav aria-label="页面操作">
+      <a href="/">返回首页</a>
+      <a href="/image/">本地生图</a>
+      <button id="settings-button" type="button" disabled>设置</button>
+    </nav>
+  </header>
+  <div class="workspace">
+    <button id="history-backdrop" class="backdrop" type="button" aria-label="关闭对话记录" hidden></button>
+    <aside id="history" aria-labelledby="history-heading">
+      <div class="history-heading">
+        <h2 id="history-heading">对话记录</h2>
+        <button id="new-chat" type="button" disabled>新建对话</button>
+      </div>
+      <input id="history-search" type="search" placeholder="搜索对话" aria-label="搜索对话" maxlength="160">
+      <div id="chats" class="chats"></div>
+    </aside>
+    <main class="chat">
+      <div id="conversation-header" class="conversation-header" hidden>
+        <h2 id="conversation-title"></h2>
+        <button id="rename-chat" type="button">重命名</button>
+        <button id="delete-chat" type="button">删除</button>
+      </div>
+      <section id="transcript" aria-label="聊天消息" tabindex="0">
+        <div id="welcome" class="welcome">
+          <span class="welcome-icon" aria-hidden="true">✦</span>
+          <h2>开始新对话</h2>
+          <p>输入问题，或上传图片提问。</p>
+        </div>
+        <div id="messages"></div>
+      </section>
+      <footer class="composer-wrap">
+        <p id="status" class="status" role="status" hidden></p>
+        <div id="generation-progress" class="generation-progress" hidden>
+          <div class="generation-progress-heading">
+            <span id="generation-stage" role="status"></span>
+            <span id="generation-elapsed"></span>
+            <span id="generation-percent" aria-hidden="true" hidden></span>
+          </div>
+          <progress id="generation-bar" max="100" aria-labelledby="generation-stage"></progress>
+        </div>
+        <form id="composer" autocomplete="off" aria-label="发送消息">
+          <button id="cancel-edit" type="button" hidden>取消编辑</button>
+          <div id="attachments" class="attachments" hidden></div>
+          <label class="sr-only" for="message">消息</label>
+          <textarea id="message" rows="2" maxlength="12000" placeholder="输入消息…"></textarea>
+          <div class="composer-controls">
+            <button id="attach" type="button" disabled>上传图片</button>
+            <input id="image-input" type="file" accept="image/*" multiple hidden>
+            <button id="network-switch" type="button" role="switch" aria-label="联网" aria-checked="false" aria-describedby="network-note" disabled>
+              <span class="switch-track" aria-hidden="true"></span>
+              <span id="network-label">联网已关闭</span>
+            </button>
+            <button id="send" class="primary send-button" type="submit" disabled>发送</button>
+            <button id="stop" class="send-button" type="button" hidden>停止</button>
+          </div>
+          <p id="network-note" class="network-note" hidden>发送时，本条消息的搜索词或网址会交给 Exa 获取公开资料。</p>
+        </form>
+      </footer>
+    </main>
+  </div>
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <form id="settings-form" method="dialog" novalidate>
+      <h2 id="settings-heading">聊天设置</h2>
+      <label for="system-prompt">系统提示词</label>
+      <textarea id="system-prompt" rows="4" maxlength="2000" placeholder="可为模型指定回复风格或格式"></textarea>
+      <label for="temperature">回答随机度</label>
+      <input id="temperature" type="number" min="0" max="2" step="0.05" inputmode="decimal">
+      <label for="max-tokens">回复长度上限（词元）</label>
+      <input id="max-tokens" type="number" min="64" max="2048" step="1" inputmode="numeric">
+      <p id="settings-error" class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel">取消</button>
+        <button type="submit" class="primary" value="save">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="conversation-dialog" aria-labelledby="conversation-dialog-heading">
+    <form id="conversation-form" method="dialog" novalidate>
+      <h2 id="conversation-dialog-heading"></h2>
+      <label id="name-label" for="name-input">对话名称</label>
+      <input id="name-input" type="text" maxlength="160">
+      <p id="delete-note" hidden>确定删除这段对话及其消息？</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel">取消</button>
+        <button id="conversation-confirm" type="submit" class="primary" value="save"></button>
+      </div>
+    </form>
+  </dialog>
+  <noscript><p class="noscript">请启用浏览器脚本后使用本地问答。</p></noscript>
+  <script src="/ai/app.js" type="module"></script>
+</body>
+</html>

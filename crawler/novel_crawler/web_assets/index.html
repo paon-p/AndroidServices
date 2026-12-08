@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>爱丽丝书屋爬虫</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <h1>爱丽丝书屋爬虫</h1>
+      </div>
+      <div class="header-actions">
+        <a class="device-shortcut" href="#device-panel">设备传书</a>
+        <p id="connection-state" class="connection-state" role="status">正在连接本机服务…</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="main-column">
+      <section class="panel new-task" aria-labelledby="new-task-heading">
+        <h2 id="new-task-heading">添加小说</h2>
+        <p id="url-help" class="section-description">支持爱丽丝书屋的书籍主页、目录页和章节页链接。</p>
+        <form id="crawl-form">
+          <label for="chapter-url">小说链接</label>
+          <div class="entry-row">
+            <div class="url-entry">
+              <input id="chapter-url" name="url" type="url" autocomplete="url" inputmode="url"
+                     spellcheck="false" maxlength="2048" required aria-describedby="url-help"
+                     placeholder="https://www.alicesw.com/…">
+              <button id="paste-link" class="paste-button" type="button" hidden>粘贴</button>
+            </div>
+            <button id="submit" class="primary-button add-button" type="submit" disabled>添加任务</button>
+          </div>
+        </form>
+        <div role="status"><p id="form-message" class="notice" hidden></p></div>
+      </section>
+
+      <section class="panel task-panel" aria-labelledby="job-heading">
+        <div class="section-header">
+          <h2 id="job-heading">抓取任务</h2>
+          <p id="queue-count" class="queue-count" hidden></p>
+        </div>
+        <div id="job-filters" class="job-filters" role="group" aria-label="按状态筛选任务">
+          <button type="button" data-filter="active" aria-pressed="true" aria-controls="job-results">
+            进行中 <span class="filter-count" hidden></span>
+          </button>
+          <button type="button" data-filter="complete" aria-pressed="false" aria-controls="job-results">
+            已完成 <span class="filter-count" hidden></span>
+          </button>
+          <button type="button" data-filter="resumable" aria-pressed="false" aria-controls="job-results">
+            待恢复 <span class="filter-count" hidden></span>
+          </button>
+        </div>
+        <p id="connection-error" class="notice error" hidden>暂时无法读取最新进度，正在重试。</p>
+        <div role="status"><p id="resume-message" class="notice" hidden></p></div>
+        <div id="job-results">
+          <ul id="job-list" class="job-list" hidden></ul>
+          <div id="job-empty" class="job-empty">
+            <span class="empty-icon" aria-hidden="true"><span></span></span>
+            <p class="empty-title">正在读取任务…</p>
+            <p class="empty-description" hidden></p>
+            <button id="job-empty-action" class="secondary-button" type="button" hidden>查看已完成任务</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side-column" aria-label="设备与日志">
+      <section id="device-panel" class="panel device-panel" aria-labelledby="device-heading" tabindex="-1">
+        <h2 id="device-heading">设备传书</h2>
+        <p id="device-state" class="section-description">正在读取设备设置…</p>
+        <form id="manual-form">
+          <label for="manual-file">已导出的 TXT</label>
+          <select id="manual-file" required disabled>
+            <option value="">正在读取文件…</option>
+          </select>
+          <button id="manual-submit" class="secondary-button" type="submit" disabled>传输到设备</button>
+        </form>
+        <div role="status"><p id="manual-message" class="notice" hidden></p></div>
+
+        <details id="device-settings" class="device-settings">
+          <summary>设备设置</summary>
+          <form id="transfer-form">
+            <fieldset id="transfer-fields" disabled>
+              <label for="transfer-url">设备传输网址</label>
+              <input id="transfer-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                     maxlength="2048" placeholder="http://192.0.2.20:12121/">
+              <label class="transfer-toggle" for="transfer-enabled">
+                <input id="transfer-enabled" type="checkbox" role="switch">
+                抓取完成后自动传输
+              </label>
+              <button id="settings-submit" class="secondary-button" type="submit">保存设置</button>
+            </fieldset>
+          </form>
+          <div role="status"><p id="transfer-settings-message" class="notice" hidden></p></div>
+          <button id="settings-retry" class="secondary-button" type="button" hidden>重新读取设置</button>
+        </details>
+      </section>
+
+      <details class="panel activity-panel">
+        <summary id="activity-heading">操作日志</summary>
+        <p id="log-empty" class="section-description">正在读取日志…</p>
+        <ol id="operation-log" class="operation-log" tabindex="0" aria-labelledby="activity-heading" hidden></ol>
+      </details>
+    </aside>
+
+    <noscript><p class="notice error">请启用 JavaScript 后使用此页面。</p></noscript>
+  </main>
+
+  <template id="job-template">
+    <li class="job-row">
+      <div class="job-content">
+        <div class="job-meta">
+          <span class="job-badge"></span>
+          <span class="chapter-count" hidden></span>
+        </div>
+        <h3 class="book-title"></h3>
+        <p class="job-detail" hidden></p>
+        <progress aria-label="章节抓取进度" hidden></progress>
+        <p class="transfer-result" hidden></p>
+      </div>
+      <div class="job-actions">
+        <a class="secondary-button job-download" download hidden>下载 TXT</a>
+        <button class="secondary-button job-transfer" type="button" hidden>传输</button>
+        <button class="secondary-button job-resume" type="button" hidden>继续抓取</button>
+        <button class="secondary-button job-delete" type="button" hidden>删除</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

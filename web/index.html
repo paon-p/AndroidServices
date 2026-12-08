@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Android Services · 局域网服务</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <span class="brand">局域网服务</span>
+      <div class="session-actions" id="session-actions">
+        <span id="current-account">{{username}}</span>
+        <template data-permission="admin"><a class="service-link" href="/accounts/">账号管理</a></template>
+        <form method="post" action="/api/logout?redirect=login">
+          <button type="submit" id="logout">退出登录</button>
+        </form>
+      </div>
+    </header>
+    <section class="intro"><p class="eyebrow">你自己的服务空间</p><h1>文件、下载与应用，<br>在这里连接。</h1><p class="subtitle">管理共享文件，查看下载任务，访问你的应用接口。</p></section>
+    <section class="services" aria-label="服务入口">
+      <template data-permission="files"><a class="card" href="/files/"><span class="icon" aria-hidden="true">▤</span><h2>文件空间</h2><p>上传、下载与整理文件<br>已完成的下载也会出现在这里</p><span class="action">打开文件</span></a></template>
+      <template data-permission="downloads"><a class="card" href="/downloads/connect.html"><span class="icon" aria-hidden="true">↓</span><h2>下载管理</h2><p>添加下载链接，暂停或继续任务</p><span class="action">管理下载</span></a></template>
+      <template data-permission="crawler"><a class="card" href="/crawler/"><span class="icon" aria-hidden="true">↧</span><h2>爱丽丝书屋爬虫</h2><p>添加小说链接，查看抓取进度<br>下载已完成的 TXT 文件</p><span class="action">打开爬虫</span></a></template>
+      <template data-permission="ai">
+        <a class="card" href="/ai/"><span class="icon" aria-hidden="true">✦</span><h2>本地问答</h2><p>使用中文界面与 Qwen 对话，支持识图和联网搜索</p><span class="action">打开中文聊天</span></a>
+        <a class="card" href="/ai-native/"><span class="icon" aria-hidden="true">✦</span><h2>模型原生聊天</h2><p>打开 llama.cpp 自带的 Qwen 对话界面</p><span class="action">打开原生聊天</span></a>
+        <a class="card" href="/image/"><span class="icon" aria-hidden="true">▧</span><h2>本地生图</h2><p>选择通用、漫画或二次元模型，自定图片尺寸</p><span class="action">打开生图</span></a>
+        <a class="card" href="/translate/"><span class="icon" aria-hidden="true">译</span><h2>本地翻译</h2><p>在手机上翻译文字，可选择译成中文、英文等语言</p><span class="action">打开翻译</span></a>
+        <a class="card" href="/translate/screenshot/"><span class="icon" aria-hidden="true">▣</span><h2>截图翻译</h2><p>上传或粘贴截图，识别其中的文字并翻译</p><span class="action">打开截图翻译</span></a>
+      </template>
+      <template data-permission="speech"><a class="card" href="/speech/"><span class="icon" aria-hidden="true">◖</span><h2>语音工具</h2><p>上传录音转成文字，或生成朗读音频</p><span class="action">打开语音工具</span></a></template>
+      <template data-bookkeeping><a class="card" href="/bookkeeping/"><span class="icon" aria-hidden="true">账</span><h2>个人记账</h2><p>查看收支和 QQ 助手记下的交易</p><span class="action">打开账本</span></a></template>
+      <template data-permission="admin"><a class="card" href="/api/status"><span class="icon" aria-hidden="true">{ }</span><h2>应用接口</h2><p>查看服务状态与资源用量</p><span class="action">查看 API 状态</span></a></template>
+    </section>
+    <p id="portal-message" class="service-message" role="status">{{portal-message}}</p>
+    <template data-permission="admin">
+      <section class="monitor" aria-labelledby="status-title">
+        <div class="monitor-header">
+          <h2 id="status-title">运行状态</h2>
+          <div class="monitor-actions">
+            <button type="button" id="refresh">刷新状态</button>
+            <a class="service-link" href="/services/">服务管理</a>
+          </div>
+        </div>
+        <p id="status" role="status" aria-live="polite">—</p>
+        <div class="metrics"><div><span class="label">API 已运行</span><strong id="uptime">—</strong></div><div><span class="label">存储可用</span><strong id="storage">—</strong></div><div><span class="label">系统可用内存</span><strong id="memory">—</strong></div></div>
+        <p class="updated" id="updated"></p>
+      </section>
+    </template>
+  </main><script src="/app.js?v=2" defer></script>
+</body>
+</html>

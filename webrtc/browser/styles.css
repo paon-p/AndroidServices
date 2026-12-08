@@ -1,0 +1,132 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  color: #1a2932;
+  background: #edf2f2;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+main {
+  width: min(100% - 2rem, 36rem);
+  margin: clamp(1rem, 8vh, 5rem) auto;
+  border: 1px solid #d4dfe0;
+  border-top: 4px solid #126960;
+  border-radius: 1rem;
+  padding: clamp(1rem, 5vw, 2rem);
+  background: #fff;
+  box-shadow: 0 1rem 3rem #17373812;
+}
+
+p { margin: 0; }
+
+.service {
+  font-size: .875rem;
+  color: #126960;
+  font-weight: 700;
+}
+
+h1 {
+  margin: .35rem 0;
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  line-height: 1.2;
+}
+
+.intro { color: #4c6268; }
+
+form {
+  display: grid;
+  gap: 1.2rem;
+  margin: 1.8rem 0;
+}
+
+.field { display: grid; gap: .4rem; }
+label { font-weight: 650; }
+
+input, button { font: inherit; }
+
+input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #829b9d;
+  border-radius: .55rem;
+  padding: .65rem .75rem;
+  background: #fbfdfd;
+  color: inherit;
+}
+
+input::file-selector-button {
+  margin-inline-end: .7rem;
+  border: 0;
+  border-radius: .35rem;
+  padding: .35rem .55rem;
+  background: #e0eeec;
+  color: #145850;
+}
+
+.actions, .status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  align-items: center;
+}
+
+button {
+  border: 1px solid #126960;
+  border-radius: .55rem;
+  min-height: 2.7rem;
+  padding: .5rem 1rem;
+  background: #126960;
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: #0a514a; }
+
+#cancel {
+  border-color: #829b9d;
+  background: #fff;
+  color: #365054;
+}
+
+#cancel:hover:not(:disabled) { background: #e0eeec; }
+
+button:disabled, input:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+:focus-visible {
+  outline: 2px solid #126960;
+  outline-offset: 3px;
+}
+
+.transfer {
+  display: grid;
+  gap: .65rem;
+  border-top: 1px solid #d4dfe0;
+  padding-top: 1.15rem;
+}
+
+.status-row { justify-content: space-between; }
+#status { font-weight: 700; }
+#status[data-error="true"] { color: #a12325; }
+
+.connection {
+  border-radius: 10rem;
+  padding: .28rem .65rem;
+  color: #39585b;
+  background: #edf2f2;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+.connection[data-route="direct"] { color: #0b5a4f; background: #d9f2e9; }
+.connection[data-route="relay"] { color: #774710; background: #fbedd7; }
+.hint { color: #4c6268; font-size: .875rem; overflow-wrap: anywhere; }
+
+progress { width: 100%; height: .85rem; accent-color: #126960; }

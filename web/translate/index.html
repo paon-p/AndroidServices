@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>本地翻译 · Android Services</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/translate/style.css">
+</head>
+<body>
+  <main class="translation-page">
+    <header><a class="service-link" href="/">返回首页</a><a class="service-link" href="/translate/screenshot/">截图翻译</a></header>
+    <h1>本地翻译</h1>
+    <form id="translation-form" class="translation-workspace">
+      <label class="translation-language">
+        目标语言
+        <select id="translation-target" disabled></select>
+      </label>
+      <div class="translation-panel">
+        <div class="translation-heading">
+          <label for="translation-source">原文</label>
+          <span class="translation-hint">自动识别语言</span>
+        </div>
+        <textarea id="translation-source" rows="7" maxlength="1000" required dir="auto"
+          aria-describedby="translation-count" placeholder="输入或粘贴要翻译的文字"></textarea>
+        <div class="translation-controls">
+          <button id="translation-submit" class="primary-button" type="submit" disabled>翻译</button>
+          <button id="translation-cancel" type="button" hidden>取消</button>
+          <span id="translation-count" class="translation-hint">0 / 1,000</span>
+        </div>
+        <p id="translation-status" class="service-message" role="status"></p>
+      </div>
+      <div class="translation-panel">
+        <div class="translation-heading">
+          <label for="translation-result">译文</label>
+        </div>
+        <textarea id="translation-result" rows="7" readonly dir="auto"></textarea>
+        <div class="translation-controls">
+          <button id="translation-copy" type="button" disabled>复制译文</button>
+        </div>
+      </div>
+    </form>
+  </main>
+  <script src="/translate/app.js?v=3" type="module"></script>
+</body>
+</html>

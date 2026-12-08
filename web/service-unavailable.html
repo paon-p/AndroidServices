@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{name}} · Android Services</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="service-manager">
+    <header><a class="service-link" href="/">返回首页</a><span class="brand">局域网服务</span></header>
+    <section class="monitor">
+      <h1>{{name}}</h1>
+      <p id="unavailable-message" role="status">{{message}}</p>
+      {{start-button}}
+    </section>
+  </main>
+  <script src="/service-unavailable.js" type="module"></script>
+</body>
+</html>

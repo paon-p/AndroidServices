@@ -1,0 +1,8 @@
+.local/
+artifacts/
+backups/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+/windows-translate/runtime/

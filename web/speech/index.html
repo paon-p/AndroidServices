@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>语音工具 · Android Services</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/speech/style.css?v=4">
+</head>
+<body>
+  <main>
+    <header><span class="brand">ANDROID SERVICES</span><a class="service-link" href="/">返回首页</a></header>
+    <h1 class="speech-heading">语音工具</h1>
+    <div class="speech-grid">
+      <section class="speech-panel" aria-labelledby="transcribe-heading">
+        <h2 id="transcribe-heading">音频转文字</h2>
+        <form id="transcribe">
+          <label for="source">音频文件</label>
+          <input type="file" id="source" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac" required aria-describedby="source-hint">
+          <p id="source-hint" class="speech-hint">最长 30 秒，最大 20 MiB。支持 WAV、MP3 等浏览器可解码的格式。</p>
+          <button type="submit">开始转写</button>
+        </form>
+        <p class="speech-message" id="transcribe-status" role="status"></p>
+        <div id="transcript" hidden>
+          <label for="transcript-text">转写结果</label>
+          <textarea id="transcript-text" rows="5" readonly></textarea>
+        </div>
+      </section>
+      <section class="speech-panel" aria-labelledby="synthesize-heading">
+        <h2 id="synthesize-heading">文字转语音</h2>
+        <form id="synthesize">
+          <label for="text">朗读文本</label>
+          <textarea id="text" rows="7" required aria-describedby="text-hint"></textarea>
+          <p id="text-hint" class="speech-hint">支持中英文，<span id="text-count">0</span> / 5000 字。</p>
+          <div class="speech-settings speech-models" id="speech-models" hidden>
+            <div>
+              <label for="speech-model">朗读模型</label>
+              <select id="speech-model"></select>
+            </div>
+            <div id="speaker-field" hidden>
+              <label for="speech-speaker">说话人</label>
+              <select id="speech-speaker"></select>
+            </div>
+            <div class="speech-preview" id="speech-preview" hidden>
+              <button type="button" id="speech-preview-button">试听音色</button>
+              <span id="speech-preview-status" role="status"></span>
+              <audio id="speech-preview-audio" preload="none"></audio>
+            </div>
+          </div>
+          <div class="speech-settings">
+            <div>
+              <label for="speech-speed">语速</label>
+              <select id="speech-speed">
+                <option value="0.8">0.8×</option>
+                <option value="0.9">0.9×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.1">1.1×</option>
+                <option value="1.2">1.2×</option>
+                <option value="1.4">1.4×</option>
+              </select>
+            </div>
+            <div>
+              <label for="speech-tone">音色</label>
+              <select id="speech-tone">
+                <option value="original">原声</option>
+                <option value="warm">柔和</option>
+                <option value="bright">清亮</option>
+              </select>
+            </div>
+            <div>
+              <label for="speech-pause">句间停顿</label>
+              <select id="speech-pause">
+                <option value="short">较短</option>
+                <option value="normal" selected>默认</option>
+                <option value="long">较长</option>
+              </select>
+            </div>
+          </div>
+          <div class="speech-actions">
+            <button type="submit" id="synthesize-submit" disabled>生成音频</button>
+            <button type="button" id="synthesize-stop" hidden>停止生成</button>
+            <span id="synthesize-elapsed" class="speech-elapsed" hidden aria-hidden="true"></span>
+          </div>
+        </form>
+        <p class="speech-message" id="synthesize-status" role="status">正在读取朗读模型…</p>
+        <div id="recording" hidden>
+          <audio id="player" controls aria-label="生成的朗读音频"></audio>
+          <a id="download" class="service-link" download="speech.wav">下载 WAV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/speech/app.js?v=6" defer></script>
+</body>
+</html>

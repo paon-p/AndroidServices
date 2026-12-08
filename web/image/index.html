@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>本地生图 · Android Services</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/image/style.css">
+</head>
+<body>
+  <main class="image-page">
+    <header><a class="service-link" href="/">返回首页</a><a class="service-link" href="/ai/">本地问答</a></header>
+    <h1>本地生图</h1>
+    <div class="image-workspace">
+      <form id="image-form" class="image-panel">
+        <fieldset id="image-settings" class="image-settings" disabled>
+          <label class="image-model">
+            模型
+            <select id="image-model" name="model" required></select>
+          </label>
+          <label>
+            宽度（像素）
+            <input id="image-width" name="width" type="number" inputmode="numeric" aria-describedby="image-size-hint" required>
+          </label>
+          <label>
+            高度（像素）
+            <input id="image-height" name="height" type="number" inputmode="numeric" aria-describedby="image-size-hint" required>
+          </label>
+          <p id="image-size-hint" class="image-meta"></p>
+          <div id="image-reference" class="image-reference" hidden>
+            <label>
+              参考图
+              <input id="image-reference-file" type="file" accept="image/png,image/jpeg,image/webp"
+                aria-describedby="image-reference-hint">
+            </label>
+            <p id="image-reference-hint" class="image-meta">支持 PNG、JPEG、WebP，最多 20 MiB。按输出比例居中裁切。</p>
+            <div id="image-reference-preview" class="image-reference-preview" hidden>
+              <img id="image-source" alt="用于重绘的参考图预览">
+              <button id="image-reference-remove" type="button">移除参考图</button>
+            </div>
+            <div class="image-strength-heading">
+              <label for="image-strength">重绘强度</label>
+              <output id="image-strength-value" for="image-strength"></output>
+            </div>
+            <input id="image-strength" type="range" step="0.01" aria-describedby="image-strength-hint">
+            <p id="image-strength-hint" class="image-meta">数值越高，图片改动越大。</p>
+          </div>
+        </fieldset>
+        <div class="image-prompt-header">
+          <label for="image-prompt">图片描述</label>
+          <label class="image-translate">
+            <input id="image-auto-translate" type="checkbox" role="switch" checked>
+            自动翻译成英文
+          </label>
+        </div>
+        <textarea id="image-prompt" name="prompt" rows="6" maxlength="1000" required
+          placeholder="例如 晨雾中的宁静山村，水彩插画"></textarea>
+        <div class="image-actions">
+          <button id="generate-image" class="primary-button" type="submit" disabled>生成图片</button>
+          <button id="cancel-image" type="button" hidden>取消生成</button>
+        </div>
+        <div id="image-progress" class="image-progress" hidden>
+          <p id="image-current" class="image-history-description"></p>
+          <div class="image-progress-heading">
+            <span id="image-stage" role="status"></span>
+            <span id="image-elapsed" class="image-meta"></span>
+          </div>
+          <progress id="image-bar" aria-labelledby="image-stage"></progress>
+          <p id="image-connection" class="image-meta" role="status" hidden></p>
+        </div>
+        <div id="image-queue" class="image-progress" hidden>
+          <strong>排队任务</strong>
+          <ul id="image-queue-list"></ul>
+        </div>
+        <p id="image-status" class="service-message" role="status" hidden></p>
+      </form>
+      <figure id="image-result" class="image-panel" hidden>
+        <img id="generated-image" alt="根据描述生成的图片">
+        <figcaption>
+          <p id="image-result-meta" class="image-meta"></p>
+          <a id="download-image" class="service-link" download>下载 PNG</a>
+        </figcaption>
+      </figure>
+    </div>
+    <section id="image-history" class="image-panel" aria-labelledby="image-history-heading">
+      <h2 id="image-history-heading">生图历史</h2>
+      <ul id="image-history-list"></ul>
+      <p id="image-history-status" class="service-message" role="status">正在读取历史记录…</p>
+      <button id="image-history-more" type="button" hidden>查看更多</button>
+    </section>
+    <template id="image-queue-item">
+      <li>
+        <div>
+          <p class="image-history-description"></p>
+          <p class="image-meta"></p>
+        </div>
+        <button type="button">取消排队</button>
+      </li>
+    </template>
+    <template id="image-history-item">
+      <li class="image-history-item">
+        <div class="image-history-details">
+          <button class="image-history-thumb" type="button" aria-label="查看图片" hidden>
+            <img alt="" loading="lazy" decoding="async" width="76" height="76">
+          </button>
+          <div>
+            <p class="image-history-description"></p>
+            <p class="image-meta image-history-settings"></p>
+            <p class="image-meta"><time></time><span class="image-history-duration"></span></p>
+            <p class="service-message error image-history-error" hidden></p>
+          </div>
+        </div>
+        <div class="image-actions">
+          <button class="image-history-use" type="button">复用参数</button>
+          <button class="image-history-delete" type="button">删除记录</button>
+        </div>
+      </li>
+    </template>
+  </main>
+  <script src="/image/app.js" type="module"></script>
+</body>
+</html>

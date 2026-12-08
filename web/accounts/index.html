@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>账号管理 · 局域网服务</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/accounts/app.js" defer></script>
+</head>
+<body>
+  <main class="account-manager">
+    <header><a class="service-link" href="/">返回首页</a><span class="brand">局域网服务</span></header>
+    <div class="manager-heading"><h1>账号管理</h1></div>
+    <p class="subtitle">为每个账号分配服务权限。获得同一服务权限的账号共用该服务的数据。</p>
+    <div class="account-layout">
+      <section class="account-panel" aria-labelledby="accounts-heading">
+        <div class="account-heading">
+          <h2 id="accounts-heading">账号</h2>
+          <button type="button" id="new-account" disabled>新建账号</button>
+        </div>
+        <ul id="account-list" class="account-list"></ul>
+      </section>
+      <section class="account-panel" aria-labelledby="editor-heading">
+        <h2 id="editor-heading">新建账号</h2>
+        <form id="account-form" class="account-form" method="post" action="/api/accounts" autocomplete="off">
+          <fieldset id="account-fields" disabled>
+            <label>用户名<input name="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,31}" autocapitalize="none" spellcheck="false" aria-describedby="username-hint"></label>
+            <small id="username-hint">3 至 32 位字母、数字、点、下划线或连字符</small>
+            <label>密码<input name="secret" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="secret-hint"></label>
+            <small id="secret-hint">8 至 128 个字符</small>
+            <fieldset class="permission-fields">
+              <legend>服务权限</legend>
+              <div id="permission-options"></div>
+            </fieldset>
+            <label class="check-field" id="enabled-field" hidden><input name="enabled" type="checkbox" checked>启用账号</label>
+            <div class="account-buttons">
+              <button class="primary-button" type="submit">保存账号</button>
+              <button class="danger-button" id="delete-account" type="button" hidden>删除账号</button>
+            </div>
+          </fieldset>
+          <p id="account-message" class="service-message" role="status">正在读取账号…</p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <template id="account-row">
+    <li>
+      <div><strong class="account-name"></strong><p class="account-detail"></p><p class="account-grants"></p></div>
+      <button type="button">编辑</button>
+    </li>
+  </template>
+</body>
+</html>

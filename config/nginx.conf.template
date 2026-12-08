@@ -1,0 +1,291 @@
+worker_processes 1;
+pid __ROOT__/run/nginx.pid;
+error_log stderr warn;
+events { worker_connections 512; }
+http {
+    include __PREFIX__/etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    server_tokens off;
+    sendfile on;
+    keepalive_timeout 30;
+    client_body_temp_path __ROOT__/run/client_temp;
+    proxy_temp_path __ROOT__/run/proxy_temp;
+    client_max_body_size 0;
+    limit_req_zone $binary_remote_addr zone=sign_in:1m rate=10r/m;
+    map $upstream_http_content_disposition $file_sandbox {
+        ~^inline sandbox;
+        default "";
+    }
+    server {
+        listen 0.0.0.0:8080;
+        server_name _;
+        absolute_redirect off;
+        allow 127.0.0.1;
+        __ALLOW_RULES__
+        deny all;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy same-origin always;
+        add_header Cache-Control no-store always;
+        add_header Content-Security-Policy $file_sandbox always;
+        proxy_hide_header Cache-Control;
+        proxy_set_header Host $http_host;
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        root __ROOT__/web;
+        index index.html;
+
+        location ~ ^/(?:_access/(?:portal|admin|files|downloads|crawler|ai|speech)|_require/(?:ai|image|files|downloads))$ {
+            internal;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_pass_request_body off;
+            proxy_method GET;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+        }
+        location ~ ^/_service-unavailable/(?:ai|image|files|downloads)$ {
+            internal;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+        }
+        location = /api/login {
+            limit_req zone=sign_in burst=8 nodelay;
+            limit_req_status 429;
+            client_max_body_size 4k;
+            proxy_pass http://127.0.0.1:3000/api/login;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization "";
+            proxy_set_header Cookie $http_cookie;
+        }
+        location /api/ {
+            client_max_body_size 8m;
+            proxy_pass http://127.0.0.1:3000/api/;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_read_timeout 100s;
+        }
+        location = /api/speech/synthesize {
+            client_max_body_size 32k;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_read_timeout 1870s;
+        }
+        location = /api/image/generate {
+            client_max_body_size 3m;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_read_timeout 1990s;
+        }
+        location = /api/translate {
+            client_max_body_size 8k;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_read_timeout 245s;
+        }
+        location = /api/translate/ocr {
+            client_max_body_size 5m;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_read_timeout 90s;
+        }
+        location = /crawler {
+            auth_request /_access/crawler;
+            try_files "" @add_slash;
+        }
+        location /crawler/ {
+            auth_request /_access/crawler;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_read_timeout 3600s;
+        }
+        location = /ai {
+            auth_request /_require/ai;
+            error_page 403 = /_service-unavailable/ai;
+            try_files "" @add_slash;
+        }
+        location = /ai/lookup {
+            client_max_body_size 24k;
+            proxy_pass http://127.0.0.1:3000/ai/lookup;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_read_timeout 25s;
+        }
+        location /ai/chat/ {
+            auth_request /_require/ai;
+            error_page 403 = /_service-unavailable/ai;
+            try_files /ai/index.html =404;
+        }
+        location /ai/ {
+            auth_request /_require/ai;
+            error_page 403 = /_service-unavailable/ai;
+            client_max_body_size 12m;
+            try_files $uri $uri/ @ai_upstream;
+        }
+        location @ai_upstream {
+            auth_request /_access/ai;
+            client_max_body_size 12m;
+            rewrite ^/ai/(.*)$ /ai-native/$1 break;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_set_header Connection "";
+            proxy_buffering off;
+            proxy_read_timeout 300s;
+        }
+        location = /ai-native {
+            auth_request /_access/ai;
+            try_files "" @add_slash;
+        }
+        location /ai-native/ {
+            auth_request /_access/ai;
+            client_max_body_size 12m;
+            proxy_pass http://127.0.0.1:3000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+            proxy_set_header Connection "";
+            sub_filter '<head>' '<head><script src="/service-watch.js" data-service="ai" type="module"></script>';
+            gzip on;
+            proxy_buffering off;
+            proxy_read_timeout 300s;
+        }
+        location = /image {
+            auth_request /_require/image;
+            error_page 403 = /_service-unavailable/image;
+            try_files "" @add_slash;
+        }
+        location /image/ {
+            auth_request /_require/image;
+            error_page 403 = /_service-unavailable/image;
+            try_files $uri $uri/ =404;
+        }
+        location = /files {
+            auth_request /_require/files;
+            error_page 403 = /_service-unavailable/files;
+            try_files "" @add_slash;
+        }
+        location /files/ {
+            auth_request /_require/files;
+            error_page 403 502 504 = /_service-unavailable/files;
+            proxy_pass http://127.0.0.1:5000/files/;
+            proxy_request_buffering off;
+            proxy_buffering off;
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
+        }
+        location = /downloads {
+            auth_request /_require/downloads;
+            error_page 403 = /_service-unavailable/downloads;
+            try_files "" @connect_downloads;
+        }
+        location @connect_downloads { return 302 /downloads/connect.html; }
+        location @add_slash { return 302 $uri/$is_args$args; }
+        location /downloads/ {
+            auth_request /_require/downloads;
+            error_page 403 = /_service-unavailable/downloads;
+            try_files $uri $uri/ =404;
+        }
+        location = /downloads/index.html {
+            auth_request /_require/downloads;
+            error_page 403 = /_service-unavailable/downloads;
+            sub_filter '<head>' '<head><script src="/service-watch.js" data-service="downloads" type="module"></script>';
+            try_files $uri =404;
+        }
+        location ~ ^/speech/previews/(?<speech_clip>(?:kokoro|melo)/[0-9]+\.wav)$ {
+            auth_request /_access/speech;
+            alias __ROOT__/data/models/speech/previews/$speech_clip;
+            types { audio/wav wav; }
+        }
+        location /speech {
+            auth_request /_access/speech;
+            try_files $uri $uri/ =404;
+        }
+        location = /translate {
+            auth_request /_access/ai;
+            try_files "" @add_slash;
+        }
+        location /translate/ {
+            auth_request /_access/ai;
+            try_files $uri $uri/ =404;
+        }
+        location /services {
+            auth_request /_access/admin;
+            try_files $uri $uri/ =404;
+        }
+        location /accounts {
+            auth_request /_access/admin;
+            try_files $uri $uri/ =404;
+        }
+        location = /_access/bookkeeping {
+            internal;
+            proxy_pass http://127.0.0.1:3000/_access/admin;
+            proxy_pass_request_body off;
+            proxy_method GET;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization "";
+            proxy_set_header Cookie $http_cookie;
+        }
+        location = /bookkeeping {
+            auth_request /_access/bookkeeping;
+            error_page 401 = @sign_in;
+            try_files "" @add_slash;
+        }
+        location /bookkeeping/ {
+            auth_request /_access/bookkeeping;
+            error_page 401 = @sign_in;
+            client_max_body_size 12m;
+            gzip on;
+            gzip_types text/css text/javascript application/javascript;
+            gzip_vary on;
+            proxy_pass http://127.0.0.1:8092/;
+            proxy_redirect off;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie "";
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $remote_addr;
+        }
+        location = /style.css { try_files $uri =404; }
+        location = /service-unavailable.html { return 404; }
+        location /login/ { try_files $uri $uri/ =404; }
+        location @sign_in { return 302 /login/; }
+        location ~ /\. { deny all; }
+        location = /index.html { rewrite ^ / last; }
+        location = / {
+            error_page 401 = @sign_in;
+            proxy_intercept_errors on;
+            proxy_pass http://127.0.0.1:3000/;
+            proxy_set_header Host $http_host;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Cookie $http_cookie;
+        }
+        location / {
+            auth_request /_access/portal;
+            error_page 401 = @sign_in;
+            try_files $uri $uri/ =404;
+        }
+    }
+}
