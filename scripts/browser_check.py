@@ -8,13 +8,12 @@ import sys
 import time
 import urllib.request
 import websockets
-from verify import PORTAL_LINKS, request
+from verify import PORTAL_LINKS, cfg, request
 
 ROOT = Path(__file__).resolve().parents[1]
 
 async def main(screenshot_translation_only=False):
     credentials = json.loads((ROOT / '.local/credentials.json').read_text(encoding='utf-8'))
-    cfg = json.loads((ROOT / 'config/deployment.json').read_text(encoding='utf-8'))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     browser = json.load(opener.open('http://127.0.0.1:9223/json/version', timeout=5))
     async with websockets.connect(browser['webSocketDebuggerUrl'], max_size=16*1024*1024) as ws:

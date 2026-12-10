@@ -11,12 +11,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from manage import CONFIG as cfg
+
 ROOT = Path(__file__).resolve().parents[1]
 PORTAL_PATHS = ('/', '/index.html')
 PORTAL_LINKS = {'/files/', '/downloads/connect.html', '/crawler/', '/ai/', '/ai-native/',
                 '/image/', '/translate/', '/translate/screenshot/', '/speech/', '/api/status', '/services/', '/accounts/'}
 SPEECH_PREVIEW = '/speech/previews/kokoro/3.wav'
-cfg = json.loads((ROOT / 'config/deployment.json').read_text(encoding='utf-8'))
 creds = json.loads((ROOT / '.local/credentials.json').read_text(encoding='utf-8'))
 base = f'http://{cfg["deviceAddress"]}:{cfg["httpPort"]}'
 auth = 'Basic ' + base64.b64encode(f'{creds["username"]}:{creds["password"]}'.encode()).decode()

@@ -94,7 +94,7 @@ For chat UI changes, check progress before the first reply, the stop and error p
 
 ## Android Client Access
 
-- Use `easytier-android-access` to configure Android clients. Check the deployment settings in `config/deployment.json` and run `python scripts/easytier.py status` over LAN SSH to confirm the server and existing peers.
+- Use `easytier-android-access` to configure Android clients. Check the deployment settings in `.local/deployment.json` and run `python scripts/easytier.py status` over LAN SSH to confirm the server and existing peers.
 - Identify the client with `adb devices -l` and target it with `adb -s <serial>`. Before switching a client from Wi-Fi to mobile data, confirm how Wi-Fi and wireless ADB will be restored. Rediscover the ADB endpoint after the switch if the port changes.
 - Keep `.local/easytier/client.toml` private. The profile is assigned to one client at a time. Remove temporary copies after import.
 - For login keyboard reports, compare the username field, browser address bar, and password field on the affected handset. Check which input method is active and whether the keyboard is actually visible before editing `web/login/`.
@@ -119,6 +119,6 @@ No Git history exists yet; commit conventions are unestablished. Use concise imp
 
 ## Security & Configuration
 
-Never commit credentials, SSH keys, backups, or generated runtime data. Preserve LAN restrictions and loopback listeners. Update `config/deployment.json` for address changes. Back up before deployment or recovery changes.
+Never commit credentials, SSH keys, backups, or generated runtime data. Preserve LAN restrictions and loopback listeners. Update `.local/deployment.json` for address changes. Back up before deployment or recovery changes.
 
 If `.codegraph/` exists, use CodeGraph before searching or reading code; otherwise skip it.

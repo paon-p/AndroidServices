@@ -13,8 +13,11 @@ import subprocess
 import tarfile
 
 PROJECT = Path(__file__).resolve().parents[1]
-CONFIG = json.loads((PROJECT / 'config/deployment.json').read_text(encoding='utf-8'))
 LOCAL = PROJECT / '.local'
+DEPLOYMENT_CONFIG = LOCAL / 'deployment.json'
+if not DEPLOYMENT_CONFIG.is_file():
+    raise SystemExit('Copy config/deployment.example.json to .local/deployment.json and fill in the deployment settings.')
+CONFIG = json.loads(DEPLOYMENT_CONFIG.read_text(encoding='utf-8-sig'))
 PREFIX = '/data/data/com.termux/files/usr'
 HOME = '/data/data/com.termux/files/home'
 SSH_EXE = r'C:\Windows\System32\OpenSSH\ssh.exe' if os.name == 'nt' else 'ssh'
@@ -36,7 +39,7 @@ def set_transport(value):
 def ssh(command, **kwargs):
     args = [SSH_EXE, '-i', str(LOCAL / 'id_ed25519'), '-p', str(CONFIG['sshPort']),
             '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new',
-            f"{CONFIG.get('sshUser', 'termux-user')}@{CONFIG['deviceAddress']}", command]
+            f"{CONFIG['sshUser']}@{CONFIG['deviceAddress']}", command]
     return subprocess.run(args, input=kwargs.get('input'),
                           stdout=subprocess.PIPE if kwargs.get('capture') else None,
                           stderr=subprocess.PIPE if kwargs.get('capture') else None,
@@ -124,8 +127,9 @@ def deploy():
     with tarfile.open(LOCAL / 'deploy.tar.gz', 'w:gz') as archive:
         for name in ('api', 'crawler', 'web', 'device', 'lottery'):
             tar_add(archive, PROJECT / name, name)
-        for name in ('nginx.conf.template', 'deployment.json'):
-            tar_add(archive, PROJECT / 'config' / name, f'config/{name}')
+        tar_add(archive, PROJECT / 'config/nginx.conf.template', 'config/nginx.conf.template')
+        deployment_config = DEPLOYMENT_CONFIG.read_text(encoding='utf-8-sig').encode('utf-8')
+        tar_member(archive, 'config/deployment.json', deployment_config, 0o600)
         tar_member(archive, 'config/secrets.json', private_config, 0o600)
         tar_add(archive, LOCAL / 'id_ed25519.pub', 'config/admin.pub')
     bundle = (LOCAL / 'deploy.tar.gz').read_bytes()

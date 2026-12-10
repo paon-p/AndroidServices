@@ -2,7 +2,7 @@
 
 将 Android 手机作为服务器使用，包含网站、Node.js API、SQLite、下载管理、网页文件共享和 SSH/SFTP。运行于 Termux，无需 root，支持局域网和 EasyTier 私有虚拟网访问。
 
-## 当前访问方式
+## 访问地址示例
 
 | 功能 | 地址 |
 | --- | --- |
@@ -28,9 +28,9 @@
 
 管理员可继续用 HTTP Basic Auth 调用 WebDAV 和程序接口。普通账号通过网页登录。SSH/SFTP 使用 `.local/id_ed25519` 中的密钥。
 
-手机所在网段是 `192.0.2.0/24`。本机跨网段访问手机时的来源地址为 `198.51.100.21`，因此额外允许该地址。Nginx 拒绝其他来源，SSH 登录也受相同地址限制。配置位于 `config/deployment.json`，其他网段的客户端需要在 `additionalClients` 中加入实际局域网网段并重新部署。
+表中的地址和账号均为示例。首次配置时，将 `config/deployment.example.json` 复制到 `.local/deployment.json`，填入实际设备地址、Termux 用户名及各网段。跨网段客户端的来源地址或网段填入 `additionalClients`。Nginx 和 SSH 使用这些配置限制来源。部署脚本会把配置上传到手机端的 `config/deployment.json`。
 
-**需要在路由器为手机保留 `192.0.2.10`，为管理电脑保留当前地址，或在地址变化后更新配置。** 本项目未修改路由器，没有配置公网端口映射。
+可以在路由器为手机和管理电脑保留地址。地址变化后，更新本地部署配置并重新部署。
 
 站点使用 HTTP。局域网访问请使用可信网络。异地访问使用 EasyTier 加密通道。SFTP 自身也使用加密传输。
 
@@ -58,7 +58,7 @@ python scripts/easytier.py disable
 python scripts/easytier.py enable
 ```
 
-上述维护命令通过手机的局域网 SSH 执行。重新部署时将 [官方发布包](THIRD_PARTY.md) 放入 `artifacts/easytier/`，在管理电脑执行 `python scripts/easytier.py install`。安装先备份项目，校验并上传 ARM64 程序，生成私有配置，然后部署服务。地址和共享节点在 `config/deployment.json` 的 `easytier` 中配置，更新后重新分发客户端配置。
+上述维护命令通过手机的局域网 SSH 执行。重新部署时将 [官方发布包](THIRD_PARTY.md) 放入 `artifacts/easytier/`，在管理电脑执行 `python scripts/easytier.py install`。安装先备份项目，校验并上传 ARM64 程序，生成私有配置，然后部署服务。地址和共享节点在 `.local/deployment.json` 的 `easytier` 中配置，更新后重新分发客户端配置。
 
 ### WebRTC 文件直传试点
 
@@ -321,6 +321,6 @@ python scripts/backup_check.py
 
 已完成：统一登录、API/SQLite、8 MiB 文件上传下载、中文文件名、WebDAV、Range 读取、aria2 下载与暂停续传、暂停任务跨服务重启恢复、API 异常自动恢复、SSH/SFTP、小说爬虫迁移、电脑备份和隔离恢复检查。浏览器检查涵盖桌面/390px 移动布局、爬虫页面登录与任务列表、AriaNg 自动连接、文件列表，截图位于 `artifacts/`。
 
-Termux:Boot 自启动已通过整机重启和局域网健康检查。无线 ADB 调试端口可能变化，管理脚本读取 `config/deployment.json` 中的 `adbSerial`。未设置时请用 `--serial` 或 `--transport ssh`。
+Termux:Boot 自启动已通过整机重启和局域网健康检查。无线 ADB 调试端口可能变化，管理脚本读取 `.local/deployment.json` 中的 `adbSerial`。未设置时请用 `--serial` 或 `--transport ssh`。
 
 尚需：过夜稳定性以及更大文件的实际场景验证。当前 8 MiB 验证不代表已完成 GB 级传输验收。
