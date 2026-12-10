@@ -105,6 +105,13 @@ def verify_accounts(ai_running, image_running):
             if easytier := cfg.get('easytier'):
                 address = easytier['serverIpv4'].split('/')[0]
                 ai_hosts.append(f'{address}:{cfg["httpPort"]}')
+            if public_address := cfg.get('publicIpv4'):
+                ai_hosts.append(public_address)
+            for host in ai_hosts:
+                code, _, _ = member('/ai-native/', Host=host, **{
+                    'Sec-Fetch-Site': 'same-origin', 'Accept-Encoding': 'gzip'
+                })
+                assert code == 200, ('/ai-native/', host, code)
             for path in ('/ai', '/ai-native'):
                 for host in ai_hosts:
                     code, _, _ = member(f'{path}/v1/models', Host=host, Origin=f'http://{host}')

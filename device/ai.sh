@@ -44,10 +44,12 @@ case "${1:-}" in
             exit 1
         fi
         origins="$(node -p '
-          const { deviceAddress, httpPort, easytier } = require(process.argv[1]);
-          const addresses = [deviceAddress];
-          if (easytier) addresses.push(easytier.serverIpv4.split("/")[0]);
-          addresses.map(address => `http://${address}:${httpPort}`).join(",");
+          const { deviceAddress, httpPort, easytier, publicIpv4 } = require(process.argv[1]);
+          const origins = [`http://${deviceAddress}:${httpPort}`];
+          if (easytier) origins.push(`http://${easytier.serverIpv4.split("/")[0]}:${httpPort}`);
+          // Caddy translates the public HTTPS Origin before proxying to Android.
+          if (publicIpv4) origins.push(`http://${publicIpv4}`);
+          origins.join(",");
         ' "$ROOT/config/deployment.json")"
         exec nice -n 5 llama-server --model "$MODELS/$MODEL" --mmproj "$MODELS/$PROJECTOR" \
             --alias Qwen3.5-2B --host 127.0.0.1 --port 8091 --api-prefix /ai-native \

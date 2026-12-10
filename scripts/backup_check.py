@@ -2,6 +2,8 @@
 import hashlib
 from pathlib import Path
 import sqlite3
+import subprocess
+import sys
 import tarfile
 import secrets
 
@@ -27,6 +29,9 @@ def main():
     if bookkeeping_db.is_file():
         with sqlite3.connect(bookkeeping_db) as db:
             assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+    beecount = destination / 'data/beecount'
+    if beecount.is_dir():
+        subprocess.run([sys.executable, str(ROOT / 'device/beecount-backup.py'), str(beecount)], check=True)
     lottery_db = destination / 'data/lottery/lottery.sqlite3'
     if lottery_db.is_file():
         with sqlite3.connect(lottery_db) as db:

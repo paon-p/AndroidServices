@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import requests
 
-from .alicesw import crawl_book
+from .alicesw import book_key, crawl_book, normalize_book_url, resolve_book_url
 from .alicesw_api import AliceSwSession
 from .crawl import CrawlProgress
 from .http import CrawlError, RequestPacer
@@ -20,6 +20,8 @@ from .transfer import TransferError, TransferSettings, send_book
 
 logger = logging.getLogger(__name__)
 EXPORT_SUFFIX = re.compile(r"-[a-f0-9]{32}(?=\.txt$)")
+COMPLETED_PAGE_SIZE = 20
+DUPLICATE_STATUSES = ACTIVE | {QUEUED, "complete"}
 
 
 class JobConflict(Exception):
@@ -39,6 +41,7 @@ class JobManager:
         self._closed = False
         self._workers = workers
         self._running: dict[str, Job] = {}
+        self._chapter_books: dict[str, str] = {}
         self._pacer = RequestPacer(1.0)
         self._alicesw_session = AliceSwSession(directory / ".alicesw-session.json")
         self._store = JobStore(directory)
@@ -88,16 +91,24 @@ class JobManager:
     def get(self, job_id: str) -> Job | None:
         return self._store.get(job_id)
 
-    def activity(self) -> dict:
+    def activity(self, completed_page: int = 1) -> dict:
         with self._lock:
             running = [job for job in self._running.values() if job.status in ACTIVE]
             queued = self._store.by_status({QUEUED})
-            recent = self._store.by_status({"complete"}, newest_first=True, limit=20)
+            completed_total = self._store.count("complete")
+            completed_pages = max(1, (completed_total + COMPLETED_PAGE_SIZE - 1) // COMPLETED_PAGE_SIZE)
+            completed_page = min(max(1, completed_page), completed_pages)
+            recent = self._store.by_status(
+                {"complete"}, newest_first=True, limit=COMPLETED_PAGE_SIZE,
+                offset=(completed_page - 1) * COMPLETED_PAGE_SIZE,
+            )
             resumable = self._store.by_status(RESUMABLE, newest_first=True)
             events = self._store.events()
         files = [path.name for path in self.directory.glob("*.txt") if self.export_path(path.name)]
         return {
             "running": running, "queued": queued, "recent": recent, "resumable": resumable,
+            "completed_page": completed_page, "completed_pages": completed_pages,
+            "completed_total": completed_total,
             "workers": self._workers, "events": events, "files": sorted(files),
         }
 
@@ -108,9 +119,33 @@ class JobManager:
         return path if not path.is_symlink() and path.is_file() else None
 
     def start(self, url: str, *, resume_id: str = "") -> Job:
+        previous = self._store.get(resume_id) if resume_id else None
+        if resume_id and (previous is None or previous.status not in RESUMABLE):
+            raise JobConflict("找不到可恢复的任务。")
+        source = normalize_book_url(previous.url if previous else url)
+        try:
+            url = self._resolve_book(source)
+        except (CrawlError, ParseError, requests.RequestException) as exc:
+            raise JobConflict("暂时无法从章节页确认所属书籍，请稍后重试或提交书籍主页链接。") from exc
+        key = book_key(url)
+        # Resolve chapter-only records created before new tasks started storing the book URL.
+        if key.startswith("/books/"):
+            for job in self._store.by_status(DUPLICATE_STATUSES):
+                candidate = normalize_book_url(job.url)
+                if book_key(candidate).startswith("/read/"):
+                    try:
+                        self._resolve_book(candidate)
+                    except (CrawlError, ParseError, requests.RequestException):
+                        logger.warning("无法确认历史章节任务 %s 所属书籍", job.id)
         with self._lock:
             if self._closed:
                 raise JobConflict("服务正在关闭。")
+            for existing in self._store.by_status(DUPLICATE_STATUSES):
+                existing_url = normalize_book_url(existing.url)
+                if existing_url != source and book_key(self._chapter_books.get(existing_url, existing_url)) != key:
+                    continue
+                state = {"complete": "已完成", QUEUED: "正在排队"}.get(existing.status, "正在抓取")
+                raise JobConflict(f"此书已有任务（{state}）。")
             if resume_id:
                 previous = self._store.get(resume_id)
                 if previous is None or previous.status not in RESUMABLE:
@@ -123,6 +158,14 @@ class JobManager:
             self._store.save(job, message)
             self._dispatch()
             return self._running.get(job.id, job)
+
+    def _resolve_book(self, url: str) -> str:
+        if url in self._chapter_books:
+            return self._chapter_books[url]
+        resolved = resolve_book_url(url, pacer=self._pacer, authenticated=self._alicesw_session.path.is_file())
+        if resolved != url:
+            self._chapter_books[url] = resolved
+        return resolved
 
     def delete_failed(self, job_id: str) -> None:
         with self._lock:
@@ -229,12 +272,12 @@ class JobManager:
         if not self._upload_lock.acquire(blocking=False):
             raise JobConflict("已有传输任务正在进行。")
         try:
-            self._store.log(f"开始手动传输：{filename}")
+            self._store.record_transfer(path.name, "unknown", f"开始手动传输：{filename}")
             self._send(settings, path)
         except TransferError as exc:
-            self._store.log(f"手动传输失败：{filename}。{exc}")
+            self._store.record_transfer(path.name, "failed", f"手动传输失败：{filename}。{exc}", str(exc))
             raise
         else:
-            self._store.log(f"手动传输成功：{filename}")
+            self._store.record_transfer(path.name, "sent", f"手动传输成功：{filename}")
         finally:
             self._upload_lock.release()

@@ -7,9 +7,8 @@ import sqlite3
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote
 
-from .alicesw import normalize_book_url
 from .http import CrawlError
 from .transfer import TransferError, TransferSettings
 from .web_jobs import JobConflict, JobManager
@@ -100,8 +99,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == SETTINGS_ROUTE:
             self._json(200, {"settings": asdict(jobs.transfer_settings())})
             return
-        if self.path == "/api/activity":
-            activity = jobs.activity()
+        path, _, query = self.path.partition("?")
+        if path == "/api/activity":
+            page = parse_qs(query, keep_blank_values=True).get("completedPage", ["1"])
+            if len(page) != 1 or not re.fullmatch(r"[1-9][0-9]{0,8}", page[0]):
+                self._error(400, "无效的已完成任务页码。")
+                return
+            activity = jobs.activity(int(page[0]))
             for key in ("running", "queued", "recent", "resumable"):
                 activity[key] = [asdict(job) for job in activity[key]]
             self._json(200, activity)
@@ -179,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
                 url = data.get("url")
                 if not isinstance(url, str) or not 0 < len(url.strip()) <= 2048:
                     raise ValueError("请输入有效的小说链接。")
-                job = jobs.start(normalize_book_url(url))
+                job = jobs.start(url)
                 self._json(202, {"job": asdict(job)})
         except (ValueError, CrawlError) as exc:
             self._error(400, str(exc))
@@ -192,7 +196,7 @@ class Handler(BaseHTTPRequestHandler):
             self._error(500, "无法读写本地任务数据，请查看运行终端。")
 
     def log_request(self, code="-", size="-") -> None:
-        if self.path not in {"/api/jobs/current", "/api/activity", "/api/idle"} or str(code) != "200":
+        if self.path.partition("?")[0] not in {"/api/jobs/current", "/api/activity", "/api/idle"} or str(code) != "200":
             super().log_request(code, size)
 
 

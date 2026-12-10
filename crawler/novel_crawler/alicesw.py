@@ -85,6 +85,28 @@ def _find_link(
     return next(iter(matches))
 
 
+def _current_book_url(http: HttpClient, chapter_url: str, *, authenticated: bool) -> str:
+    with (http.get_direct(chapter_url) if authenticated else http.get(chapter_url)) as response:
+        http.require_success(response)
+        return normalize_book_url(_find_link(http, response, CURRENT_BOOK_PATH, "目录"))
+
+
+def resolve_book_url(url: str, *, pacer: RequestPacer, authenticated: bool) -> str:
+    if not CURRENT_CHAPTER_PATH.fullmatch(urlsplit(url).path):
+        return url
+    with requests.Session() as session:
+        http = HttpClient(session, url, delay=1.0, pacer=pacer)
+        return _current_book_url(http, url, authenticated=authenticated)
+
+
+def book_key(url: str) -> str:
+    path = urlsplit(normalize_book_url(url)).path
+    if CURRENT_BOOK_PATH.fullmatch(path) or CURRENT_CHAPTER_PATH.fullmatch(path):
+        return path
+    # The legacy book page, catalog and chapter URLs all include the legacy book ID.
+    return f"legacy:{re.search(r'[0-9]+', path)[0]}"
+
+
 def _current_catalog(response: requests.Response) -> tuple[Catalog, int]:
     catalog = CURRENT_SITE.parse_catalog(response)
     heading = _soup(response).select_one("#chapters h2")
@@ -103,8 +125,7 @@ def _crawl_current_book(
 ) -> Novel:
     catalog_url = seed
     if CURRENT_CHAPTER_PATH.fullmatch(urlsplit(seed).path):
-        with http.get(seed) as response:
-            catalog_url = _find_link(http, response, CURRENT_BOOK_PATH, "目录")
+        catalog_url = _current_book_url(http, seed, authenticated=False)
 
     with http.get(catalog_url) as response:
         catalog, total = _current_catalog(response)
@@ -164,9 +185,7 @@ def _crawl_authenticated_book(
 ) -> Novel:
     catalog_url = seed
     if CURRENT_CHAPTER_PATH.fullmatch(urlsplit(seed).path):
-        with http.get_direct(seed) as response:
-            http.require_success(response)
-            catalog_url = normalize_book_url(_find_link(http, response, CURRENT_BOOK_PATH, "目录"))
+        catalog_url = _current_book_url(http, seed, authenticated=True)
     with http.get_direct(catalog_url) as response:
         http.require_success(response)
         catalog, total = _current_catalog(response)

@@ -34,6 +34,12 @@ if [[ -f "$ROOT/data/bookkeeping/ezbookkeeping.db" ]]; then
         cp -a "$ROOT/data/bookkeeping/storage" "$STAGE/data/bookkeeping/"
     fi
 fi
+if [[ -f "$ROOT/data/beecount/beecount.db" ]]; then
+    python "$ROOT/device/beecount-backup.py" "$ROOT/data/beecount" "$STAGE/data/beecount"
+fi
+if [[ -d "$ROOT/data/beecount-tunnel" ]]; then
+    cp -a "$ROOT/data/beecount-tunnel" "$STAGE/data/"
+fi
 cp "$ROOT/data/aria2/session.txt" "$STAGE/data/aria2/"
 cp "$HOME/.ssh/authorized_keys" "$STAGE/ssh/"
 cp "$PREFIX/etc/ssh/ssh_host_ed25519_key" "$PREFIX/etc/ssh/ssh_host_ed25519_key.pub" "$STAGE/ssh/"

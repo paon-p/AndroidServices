@@ -53,7 +53,7 @@ def configure(release):
 http_addr = 127.0.0.1
 http_port = 8092
 domain = {manage.CONFIG['deviceAddress']}
-root_url = http://%(domain)s:{manage.CONFIG['httpPort']}/bookkeeping/
+root_url = /bookkeeping/
 log_request = false
 
 [database]

@@ -8,6 +8,9 @@ STATE="$ROOT/data/service-state"
 optional_services=()
 if [[ -x "$SVDIR/android-bookkeeping/run" ]]; then optional_services+=(bookkeeping); fi
 if [[ -x "$SVDIR/android-easytier/run" ]]; then optional_services+=(easytier); fi
+if [[ -x "$SVDIR/android-beecount/run" ]]; then optional_services+=(beecount); fi
+beecount_tunnel=beecount-tunnel
+if [[ -x "$SVDIR/android-$beecount_tunnel/run" ]]; then optional_services+=(beecount-tunnel); fi
 lock_services() {
     exec 9>"$ROOT/run/service-control.lock"
     flock -w 4 9
@@ -44,7 +47,7 @@ case "${1:-status}" in
     enable|disable|pause)
         name="${2:-}"
         case "$name" in
-            ai|crawler|files|downloads|ssh|backup|easytier|image|bookkeeping) ;;
+            ai|crawler|files|downloads|ssh|backup|easytier|image|bookkeeping|beecount|beecount-tunnel) ;;
             *) echo 'Invalid service name' >&2; exit 2 ;;
         esac
         if [[ "$1" == pause && "$name" != ai && "$name" != crawler ]]; then

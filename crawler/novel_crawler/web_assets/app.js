@@ -12,6 +12,10 @@ const filters = document.querySelector('#job-filters');
 const filterButtons = [...filters.querySelectorAll('button')];
 const emptyState = document.querySelector('#job-empty');
 const emptyAction = document.querySelector('#job-empty-action');
+const completedPagination = document.querySelector('#completed-pagination');
+const completedPrevious = document.querySelector('#completed-previous');
+const completedNext = document.querySelector('#completed-next');
+const completedPageLabel = document.querySelector('#completed-page');
 const queueCount = document.querySelector('#queue-count');
 const connectionState = document.querySelector('#connection-state');
 const connectionError = document.querySelector('#connection-error');
@@ -53,6 +57,7 @@ let exportedFiles = new Set();
 let events = [];
 let selectedFilter = 'active';
 let filterChosen = false;
+let completedPage = 1;
 let pollTimer;
 let refreshVersion = 0;
 let submitting = false;
@@ -206,6 +211,11 @@ function renderJobs() {
     emptyAction.dataset.filter = nextFilter;
     setText(emptyAction, nextFilter === 'resumable' ? '查看待恢复任务' : '查看已完成任务');
   }
+  const { completed_page: page, completed_pages: pages } = activity;
+  completedPagination.hidden = selectedFilter !== 'complete' || pages <= 1;
+  completedPrevious.disabled = page <= 1;
+  completedNext.disabled = page >= pages;
+  setText(completedPageLabel, `第 ${page} / ${pages} 页`);
   syncButtons();
 }
 
@@ -213,7 +223,7 @@ function renderFilters() {
   for (const button of filterButtons) {
     const { filter } = button.dataset;
     button.setAttribute('aria-pressed', String(filter === selectedFilter));
-    const count = jobsByFilter?.[filter].length;
+    const count = filter === 'complete' ? activity?.completed_total : jobsByFilter?.[filter].length;
     showMessage(button.querySelector('.filter-count'), count ? String(count) : '');
   }
 }
@@ -262,6 +272,7 @@ function showActivity(next) {
     else if (recent.length) selectedFilter = 'complete';
   }
   activity = next;
+  completedPage = next.completed_page;
   showMessage(queueCount, `${running.length} / ${workers} 个任务运行 · ${queued.length} 个排队`);
   renderFilters();
   renderJobs();
@@ -272,7 +283,7 @@ async function refresh() {
   clearTimeout(pollTimer);
   const version = ++refreshVersion;
   try {
-    const next = await request('/api/activity');
+    const next = await request(`/api/activity?completedPage=${completedPage}`);
     if (version !== refreshVersion) return;
     showActivity(next);
     connectionState.dataset.state = 'online';
@@ -352,6 +363,15 @@ filters.addEventListener('click', event => {
   if (button) selectFilter(button.dataset.filter);
 });
 emptyAction.addEventListener('click', () => selectFilter(emptyAction.dataset.filter, true));
+
+completedPrevious.addEventListener('click', () => {
+  completedPage = activity.completed_page - 1;
+  refresh();
+});
+completedNext.addEventListener('click', () => {
+  completedPage = activity.completed_page + 1;
+  refresh();
+});
 
 jobList.addEventListener('click', async event => {
   const transfer = event.target.closest('.job-transfer');

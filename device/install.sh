@@ -73,6 +73,12 @@ fi
 if [[ -x "$ROOT/data/easytier/easytier-core" && -s "$ROOT/data/easytier/server.toml" ]]; then
     make_service easytier "$PREFIX/bin/bash $ROOT/device/easytier.sh run"
 fi
+if [[ -s "$ROOT/data/beecount/instance.env" ]] && command -v proot-distro >/dev/null; then
+    make_service beecount "$PREFIX/bin/bash $ROOT/device/beecount.sh"
+fi
+if [[ -s "$ROOT/data/beecount-tunnel/id_ed25519" && -s "$ROOT/data/beecount-tunnel/known_hosts" && -s "$ROOT/data/beecount-tunnel/host" ]]; then
+    make_service beecount-tunnel "$PREFIX/bin/bash $ROOT/device/beecount-tunnel.sh"
+fi
 printf '#!%s/bin/bash\nexec %s/bin/bash %s/device/start.sh\n' "$PREFIX" "$PREFIX" "$ROOT" > "$HOME/.termux/boot/20-android-services"
 chmod 700 "$HOME/.termux/boot/20-android-services"
 if ! grep -q '# android-services startup' "$HOME/.bashrc" 2>/dev/null; then

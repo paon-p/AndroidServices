@@ -59,12 +59,30 @@ class JobStore:
             row = db.execute("SELECT snapshot FROM jobs WHERE id = ?", (job_id,)).fetchone()
         return Job(**json.loads(row[0])) if row else None
 
-    def by_status(self, statuses: set[str], *, newest_first: bool = False, limit: int = -1) -> list[Job]:
+    def by_status(self, statuses: set[str], *, newest_first: bool = False, limit: int = -1,
+                  offset: int = 0) -> list[Job]:
         placeholders = ", ".join("?" for _ in statuses)
         order = "DESC" if newest_first else "ASC"
         with self._connection() as db:
-            rows = db.execute(f"SELECT snapshot FROM jobs WHERE status IN ({placeholders}) ORDER BY rowid {order} LIMIT ?", (*statuses, limit))
+            rows = db.execute(
+                f"SELECT snapshot FROM jobs WHERE status IN ({placeholders}) ORDER BY rowid {order} LIMIT ? OFFSET ?",
+                (*statuses, limit, offset),
+            )
             return [Job(**json.loads(row[0])) for row in rows]
+
+    def count(self, status: str) -> int:
+        with self._connection() as db:
+            return db.execute("SELECT count(*) FROM jobs WHERE status = ?", (status,)).fetchone()[0]
+
+    def record_transfer(self, filename: str, result: str, message: str, error: str = "") -> None:
+        with self._connection() as db:
+            db.execute(
+                """UPDATE jobs SET snapshot = json_set(snapshot, '$.transfer_result', ?, '$.transfer_error', ?)
+                   WHERE status = 'complete' AND json_extract(snapshot, '$.filename') = ?
+                     AND (? = 'sent' OR json_extract(snapshot, '$.transfer_result') IS NOT 'sent')""",
+                (result, error, filename, result),
+            )
+            db.execute("INSERT INTO events (message) VALUES (?)", (message,))
 
     def save(self, job: Job, message: str = "", *, checkpoint: tuple[str, Chapter] | None = None, finished: bool = False) -> None:
         with self._connection() as db:
