@@ -11,6 +11,10 @@
   "filesPort": 5000,
   "ariaPort": 6800,
   "root": "/data/data/com.termux/files/home/android-services",
+  "sshTunnels": {
+    "portalUser": "example-portal-ssh",
+    "beecountUser": "example-beecount-ssh"
+  },
   "easytier": {
     "serverIpv4": "203.0.113.10/24",
     "windowsIpv4": "203.0.113.11/24",

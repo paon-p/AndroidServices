@@ -10,7 +10,7 @@ if [[ -x "$SVDIR/android-bookkeeping/run" ]]; then optional_services+=(bookkeepi
 if [[ -x "$SVDIR/android-easytier/run" ]]; then optional_services+=(easytier); fi
 if [[ -x "$SVDIR/android-beecount/run" ]]; then optional_services+=(beecount); fi
 beecount_tunnel=beecount-tunnel
-if [[ -x "$SVDIR/android-$beecount_tunnel/run" ]]; then optional_services+=(beecount-tunnel); fi
+if [[ -x "$SVDIR/android-$beecount_tunnel/run" ]]; then optional_services+=("$beecount_tunnel"); fi
 lock_services() {
     exec 9>"$ROOT/run/service-control.lock"
     flock -w 4 9

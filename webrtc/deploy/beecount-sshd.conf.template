@@ -1,7 +1,7 @@
-Match User example-portal-ssh
+Match User __SSH_USER__
     AuthenticationMethods publickey
     AllowTcpForwarding remote
-    PermitListen 127.0.0.1:18080
+    PermitListen 127.0.0.1:18869
     GatewayPorts no
     MaxSessions 0
     PermitTTY no

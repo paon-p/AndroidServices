@@ -13,7 +13,7 @@ if [[ -x "$SVDIR/android-bookkeeping/run" ]]; then services+=(bookkeeping); fi
 if [[ -x "$SVDIR/android-easytier/run" ]]; then services+=(easytier); fi
 if [[ -x "$SVDIR/android-beecount/run" ]]; then services+=(beecount); fi
 beecount_tunnel=beecount-tunnel
-if [[ -x "$SVDIR/android-$beecount_tunnel/run" ]]; then services+=(beecount-tunnel); fi
+if [[ -x "$SVDIR/android-$beecount_tunnel/run" ]]; then services+=("$beecount_tunnel"); fi
 for name in "${services[@]}"; do
     service="$SVDIR/android-$name"
     for attempt in {1..15}; do
